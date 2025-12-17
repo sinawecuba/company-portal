@@ -1,0 +1,30 @@
+<!-- templates/company/partials/department_row.html -->
+<tr id="department-row-{{ department.id }}">
+    <td>
+        <a href="{% url 'department_detail' department.pk %}">{{ department.name }}</a>
+    </td>
+    <td>{{ department.description|default:"-" }}</td>
+    <td>{{ department.employees.count }}</td>
+    <td>
+        {% if user.profile.role == 'manager' %}
+            <button
+                class="btn btn-secondary"
+                hx-get="{% url 'department_update' department.pk %}"
+                hx-target="#dialog"
+                hx-swap="innerHTML">
+                Edit
+            </button>
+
+            <button
+                class="btn btn-danger"
+                hx-post="{% url 'department_delete' department.pk %}"
+                hx-confirm="Are you sure?"
+                hx-target="#department-row-{{ department.id }}"
+                hx-swap="outerHTML">
+                Delete
+            </button>
+        {% else %}
+            <span class="muted">View only</span>
+        {% endif %}
+    </td>
+</tr>

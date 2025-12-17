@@ -1,0 +1,69 @@
+<!-- templates/company/my_tasks.html -->
+{% extends 'base.html' %}
+{% block title %}My Tasks{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>My Tasks</h1>
+    <p class="muted">
+        These are tasks assigned to you by your manager.
+        Click the checkbox to mark a task as done or undo it.
+    </p>
+</div>
+
+<div class="card" style="margin-top:1.5rem;">
+    {% if tasks %}
+        <table>
+            <thead>
+            <tr>
+                <th>Done?</th>
+                <th>Title</th>
+                <th>Assigned by</th>
+                <th>Created</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for task in tasks %}
+                <tr {% if task.is_completed %}style="opacity:0.6;"{% endif %}>
+                    <td>
+                        <form method="post" action="{% url 'toggle_task_completion' task.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-small">
+                                {% if task.is_completed %}
+                                    ✅
+                                {% else %}
+                                    ⬜
+                                {% endif %}
+                            </button>
+                        </form>
+                    </td>
+                    <td>
+                        {% if task.is_completed %}
+                            <del>{{ task.title }}</del>
+                            {% if task.description %}
+                                <div class="muted" style="font-size:0.8rem;margin-top:0.25rem;">
+                                    {{ task.description }}
+                                </div>
+                            {% endif %}
+                        {% else %}
+                            {{ task.title }}
+                            {% if task.description %}
+                                <div class="muted" style="font-size:0.8rem;margin-top:0.25rem;">
+                                    {{ task.description }}
+                                </div>
+                            {% endif %}
+                        {% endif %}
+                    </td>
+                    <td>
+                        {{ task.assigned_by.get_full_name|default:task.assigned_by.username }}
+                    </td>
+                    <td>{{ task.created_at|date:"Y-m-d H:i" }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p class="muted">You have no tasks yet 🎉</p>
+    {% endif %}
+</div>
+{% endblock %}

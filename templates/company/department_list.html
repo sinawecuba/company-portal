@@ -1,0 +1,50 @@
+<!-- templates/company/department_list.html -->
+{% extends 'base.html' %}
+{% block title %}Departments{% endblock %}
+{% block content %}
+
+<div class="card">
+    <h1>Departments</h1>
+    <p class="muted">
+        You are logged in as
+        {% if user.profile.role == 'manager' %}
+            a <strong>Manager</strong>. You can create departments and move employees between them.
+        {% else %}
+            an <strong>Employee</strong>. You can join one department. Only managers can move people.
+        {% endif %}
+    </p>
+
+    {% if user.profile.role == 'manager' %}
+        <button
+            class="btn btn-primary"
+            hx-get="{% url 'department_create' %}"
+            hx-target="#dialog"
+            hx-swap="innerHTML">
+            + New Department
+        </button>
+    {% endif %}
+</div>
+
+<div class="card">
+    <table>
+        <thead>
+        <tr>
+            <th>Name</th>
+            <th>Description</th>
+            <th>Employees</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody id="department-table-body">
+            {% for department in departments %}
+                {% include 'company/partials/department_row.html' %}
+            {% empty %}
+                <tr><td colspan="4" class="muted">No departments yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div id="dialog"></div>
+
+{% endblock %}

@@ -1,0 +1,237 @@
+<!-- templates/base.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Company Portal{% endblock %}</title>
+    <script src="https://unpkg.com/htmx.org@2.0.0"></script>
+    <style>
+        :root {
+            --bg: #050816;
+            --bg-soft: #111827;
+            --card-bg: #0f172a;
+            --accent: #8b5cf6;
+            --accent-soft: #c4b5fd;
+            --accent-2: #14b8a6;
+            --text-main: #e5e7eb;
+            --text-muted: #9ca3af;
+            --danger: #f97373;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            margin: 0;
+            background: radial-gradient(circle at top, #1f2937 0, #020617 55%, #000 100%);
+            color: var(--text-main);
+        }
+
+        .navbar {
+            background: linear-gradient(90deg, #1f2937, #111827, #0b1120);
+            color: var(--text-main);
+            padding: 0.75rem 1.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.3);
+        }
+
+        .navbar-title {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-weight: 600;
+            letter-spacing: 0.03em;
+        }
+
+        .navbar-logo-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 999px;
+            background: radial-gradient(circle at 30% 30%, #f97316, #a855f7);
+            box-shadow: 0 0 12px rgba(168, 85, 247, 0.8);
+        }
+
+        .navbar-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            margin-left: 1.1rem;
+            font-size: 0.9rem;
+        }
+
+        .navbar-links a:hover {
+            color: var(--accent-soft);
+        }
+
+        .role-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.2rem 0.7rem;
+            border-radius: 999px;
+            font-size: 0.7rem;
+            margin-left: 0.5rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .role-manager {
+            background: rgba(52, 211, 153, 0.18);
+            color: #6ee7b7;
+            border: 1px solid rgba(16, 185, 129, 0.5);
+        }
+
+        .role-employee {
+            background: rgba(96, 165, 250, 0.18);
+            color: #bfdbfe;
+            border: 1px solid rgba(59, 130, 246, 0.5);
+        }
+
+        .container {
+            max-width: 1080px;
+            margin: 2rem auto;
+            padding: 0 1.25rem 2.5rem;
+        }
+
+        .card {
+            background: radial-gradient(circle at top left, rgba(79, 70, 229, 0.25), transparent 55%),
+                        radial-gradient(circle at bottom right, rgba(14, 165, 233, 0.18), transparent 60%),
+                        var(--card-bg);
+            border-radius: 1rem;
+            padding: 1.4rem 1.5rem;
+            box-shadow: 0 18px 35px rgba(15, 23, 42, 0.7);
+            margin-bottom: 1.4rem;
+            border: 1px solid rgba(148, 163, 184, 0.35);
+        }
+
+        h1, h2, h3, h4 {
+            margin-top: 0;
+        }
+
+        h1 {
+            font-size: 1.6rem;
+        }
+
+        h2 {
+            font-size: 1.4rem;
+        }
+
+        .muted {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .btn {
+            padding: 0.45rem 0.9rem;
+            border-radius: 0.6rem;
+            border: none;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #6366f1, #a855f7);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: rgba(148, 163, 184, 0.16);
+            color: var(--text-main);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #f97373, #fb7185);
+            color: white;
+        }
+
+        .btn:hover {
+            filter: brightness(1.05);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        th, td {
+            border-bottom: 1px solid rgba(51, 65, 85, 0.8);
+            padding: 0.5rem 0.4rem;
+            text-align: left;
+        }
+
+        th {
+            background: rgba(15, 23, 42, 0.8);
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        tr:hover td {
+            background: rgba(30, 64, 175, 0.25);
+        }
+
+        a {
+            color: var(--accent-soft);
+        }
+
+        a:hover {
+            color: white;
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar">
+    <div class="navbar-title">
+        <div class="navbar-logo-dot"></div>
+        <span>Real Company Inc.</span>
+    </div>
+    <div class="navbar-links">
+        {% if user.is_authenticated %}
+            <span style="display:inline-flex;align-items:center;gap:0.5rem;">
+                {% if user.profile.photo %}
+                    <img src="{{ user.profile.photo.url }}"
+                         alt="{{ user.username }} avatar"
+                         style="width:28px;height:28px;border-radius:999px;object-fit:cover;border:1px solid rgba(148,163,184,0.7);">
+                {% endif %}
+                <span>
+                    {{ user.username }}
+                    {% if user.profile.role == 'manager' %}
+                        <span class="role-badge role-manager">Manager</span>
+                    {% else %}
+                        <span class="role-badge role-employee">Employee</span>
+                    {% endif %}
+                </span>
+            </span>
+
+            <a href="{% url 'department_list' %}">Departments</a>
+
+            {# NEW: show My Tasks link for employees #}
+            {% if user.profile.role == 'employee' %}
+                <a href="{% url 'my_tasks' %}">My Tasks</a>
+            {% endif %}
+
+            <a href="{% url 'logout' %}">Logout</a>
+        {% else %}
+            <a href="{% url 'login' %}">Login</a>
+            <a href="{% url 'register' %}">Register</a>
+        {% endif %}
+    </div>
+</nav>
+
+<div class="container">
+    {% block content %}{% endblock %}
+</div>
+
+</body>
+</html>

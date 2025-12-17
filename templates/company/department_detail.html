@@ -1,0 +1,72 @@
+<!-- templates/company/department_detail.html -->
+{% extends 'base.html' %}
+{% block title %}{{ department.name }}{% endblock %}
+{% block content %}
+
+<div class="card">
+    <h2>{{ department.name }}</h2>
+    <p class="muted">{{ department.description|default:"No description provided." }}</p>
+</div>
+
+<div style="display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 1.25rem; align-items: flex-start;">
+
+    <!-- Left column: employees in this department -->
+    <div class="card">
+        <h3>Employees in this department</h3>
+        <div id="employee-table">
+            {% include 'company/partials/employee_table.html' %}
+        </div>
+    </div>
+
+    <!-- Right column: role-specific actions -->
+    <div class="card">
+        <h3>Your role &amp; actions</h3>
+
+        {% if user.profile.role == 'employee' %}
+            <p class="muted">
+                You are an <strong>Employee</strong>. You can join a department once.
+                After that, only a manager can move you.
+            </p>
+            <div id="join-status">
+                {% include 'company/partials/join_status.html' with profile=user.profile department=department %}
+            </div>
+
+        {% elif user.profile.role == 'manager' %}
+            <p class="muted">
+                You are a <strong>Manager</strong>. You can move employees from one department to another.
+            </p>
+
+            <h4>Move an employee</h4>
+            <form
+                hx-post="{% url 'move_employee' %}"
+                hx-target="#employee-table"
+                hx-swap="innerHTML">
+                {% csrf_token %}
+                <label>
+                    Employee:
+                    <select name="employee_id">
+                        {% for emp in all_employees %}
+                            <option value="{{ emp.id }}">
+                                {{ emp.user.username }}
+                                ({{ emp.department.name|default:"No dept" }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <br><br>
+                <label>
+                    New Department:
+                    <select name="department_id">
+                        {% for dept in all_departments %}
+                            <option value="{{ dept.id }}">{{ dept.name }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <br><br>
+                <button type="submit" class="btn btn-primary">Move employee</button>
+            </form>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

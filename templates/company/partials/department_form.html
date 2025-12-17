@@ -1,0 +1,9 @@
+<h3>Department form</h3>
+<form method="post"
+      hx-post="{{ request.path }}"
+      hx-target="#department-table-body"
+      hx-swap="beforeend">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Save</button>
+</form>

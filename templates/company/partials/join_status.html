@@ -1,0 +1,22 @@
+<!-- templates/company/partials/join_status.html -->
+{% if profile.role == 'employee' %}
+    {% if profile.department == department %}
+        <p>You are already a member of this department.</p>
+    {% elif profile.department %}
+        <p>
+            You currently belong to <strong>{{ profile.department.name }}</strong>.<br>
+            Only a manager can move you to a different department.
+        </p>
+    {% else %}
+        <p>You are not in any department yet.</p>
+        <button
+            class="btn btn-primary"
+            hx-post="{% url 'join_department' department.pk %}"
+            hx-target="#join-status"
+            hx-swap="innerHTML">
+            Join this department
+        </button>
+    {% endif %}
+{% else %}
+    <p>You are a {{ profile.get_role_display }}.</p>
+{% endif %}
