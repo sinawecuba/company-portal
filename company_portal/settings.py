@@ -7,7 +7,11 @@ SECRET_KEY = 'django-insecure-change-me'
 
 DEBUG = True
 
+<<<<<<< HEAD
 ALLOWED_HOSTS = ["company-portal-hvke.onrender.com"]
+=======
+ALLOWED_HOSTS = ["https://company-portal-hvke.onrender.com"]
+>>>>>>> 2d09c41 (Set ALLOWED_HOSTS for Render deployment)
 
 INSTALLED_APPS = [
     'django.contrib.admin',
